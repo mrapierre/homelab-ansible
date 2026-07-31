@@ -59,6 +59,12 @@ hermes_reviewer_hardening_disabled_toolsets:
   - tts
   - memory
   - session_search
+  # bfl (BFL FLUX 3 Video) added 2026-07-31 -- not present when this list
+  # was originally written (2026-07-22/23), appeared enabled-by-default
+  # after a hermes upstream update added it as a new toolset. Found via
+  # assert_reviewer_privileges.py correctly failing closed (backlog #347
+  # regression guard doing its job) when firing a routine review.
+  - bfl
 
 # Backup suffix used for every file this role touches, so a rollback is
 # always a straight `cp <path>.<suffix> <path>` -- matches the manual
