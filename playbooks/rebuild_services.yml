@@ -565,7 +565,7 @@
           - "1. Restore /opt/ibidder/ from PBS backup (scraper, evaluate.py, config.py, deliver.py, cron_run.sh)"
           - "2. Restore /root/.env with DEEPSEEK_API_KEY (required — evaluate.py fails silently without it)"
           - "3. Clone osint-dashboard: git clone git@github.com:mrapierre/osint-dashboard.git /opt/osint"
-          - "4. Deploy key: ct141-osint-dashboard at /root/.ssh/id_ed25519_github"
+          - "4. Deploy key: ct141-osint-dashboard at /root/.ssh/id_ed25519_osint (live key on CT147; old CT104 key revoked)"
           - "5. Add crons: 0 7 * * * and 0 19 * * * /opt/ibidder/cron_run.sh"
           - "6. n8n SSH credential must point to 192.168.55.141"
           - "7. WAF cookie auto-refreshes via headless Chrome — no manual refresh needed"

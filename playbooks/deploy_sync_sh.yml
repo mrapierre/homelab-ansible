@@ -1,0 +1,49 @@
+---
+# Deploy the estate-config snapshot script to the media VPS.
+# This VPS has python3.10 but no system python beyond it, so keep to raw/shell.
+- name: Deploy estate-config snapshot script
+  hosts: vps_ihostart
+  gather_facts: false
+  vars:
+    src: /opt/ansible/files/sync_sh.sh
+    dest: /root/sync_sh.sh
+
+  tasks:
+    - name: Read the source checksum on the control node
+      delegate_to: localhost
+      command: sha256sum {{ src }}
+      register: local_sum
+      changed_when: false
+
+    - name: Set facts
+      set_fact:
+        want: "{{ local_sum.stdout.split()[0] }}"
+
+    - name: Push the script and enforce ownership/mode
+      synchronize:
+        src: "{{ src }}"
+        dest: "{{ dest }}"
+        mode: push
+        checksum: true
+    - name: Enforce mode and ownership
+      raw: chmod 0755 {{ dest }} && chown root:root {{ dest }}
+
+    - name: Read the deployed checksum
+      raw: sha256sum {{ dest }} | cut -d' ' -f1
+      register: remote_sum
+      changed_when: false
+
+    - name: Verify the deployed file matches the source
+      assert:
+        that:
+          - remote_sum.stdout.strip() == want
+        fail_msg: "deployed checksum {{ remote_sum.stdout | trim }} does not match {{ want }}"
+
+    - name: Syntax-check the deployed script
+      raw: /bin/bash -n {{ dest }} && echo SYNTAX_OK
+      register: syntax
+      changed_when: false
+
+    - name: Report
+      debug:
+        msg: "{{ dest }} deployed, sha256 {{ want[:12] }}, syntax {{ 'OK' if 'SYNTAX_OK' in syntax.stdout else 'FAILED' }}"
